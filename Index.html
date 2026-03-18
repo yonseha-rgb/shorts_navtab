@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Grip Shorts Prototype v2</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Pretendard',sans-serif;background:#111;color:#fff;overflow:hidden;-webkit-user-select:none;user-select:none;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh}
+.phone{width:375px;height:812px;position:relative;overflow:hidden;border-radius:44px;border:3px solid #222;background:#000;box-shadow:0 0 60px rgba(0,0,0,0.8)}
+
+/* Status */
+.sbar{position:absolute;top:0;left:0;right:0;height:50px;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:0 28px;pointer-events:none}
+.sbar .t{font-size:15px;font-weight:600;letter-spacing:-0.3px}
+.sbar .r{display:flex;gap:4px;align-items:center;font-size:12px}
+.sbar .dot3{position:absolute;right:16px;top:54px;font-size:20px;color:rgba(255,255,255,0.7);pointer-events:auto;cursor:pointer;z-index:101}
+
+/* Nav Tabs */
+.ntabs{position:absolute;top:48px;left:0;right:0;z-index:90;display:flex;justify-content:center;gap:0;padding:6px 16px 0}
+.ntab{padding:9px 16px;font-size:14px;font-weight:500;color:rgba(255,255,255,0.45);cursor:pointer;position:relative;transition:color .2s;white-space:nowrap}
+.ntab.on{color:#fff;font-weight:700}
+.ntab.on::after{content:'';position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:22px;height:2.5px;background:#fff;border-radius:2px}
+
+/* Player area */
+.player{position:absolute;top:0;left:0;right:0;bottom:0}
+.player canvas{position:absolute;top:0;left:0;width:100%;height:100%}
+
+/* Right actions - matching reference */
+.ract{position:absolute;right:10px;bottom:230px;display:flex;flex-direction:column;align-items:center;gap:18px;z-index:50}
+.ract .prof{width:44px;height:44px;border-radius:50%;border:2px solid #fff;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:20px;cursor:pointer;margin-bottom:6px;position:relative}
+.ract .abtn{display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer}
+.ract .abtn .ic{font-size:24px;height:28px;display:flex;align-items:center;justify-content:center}
+.ract .abtn .lb{font-size:10px;color:rgba(255,255,255,0.8);font-weight:400}
+
+/* Bottom info */
+.binfo{position:absolute;bottom:84px;left:0;right:70px;z-index:50;padding:0 16px}
+.binfo .urow{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.binfo .uname{font-size:14px;font-weight:700;cursor:pointer}
+.binfo .fbtn{padding:3px 14px;border-radius:20px;background:transparent;border:1px solid rgba(255,255,255,0.5);font-size:11px;font-weight:500;color:#fff;cursor:pointer;font-family:'Pretendard',sans-serif}
+.binfo .cpn{background:#ff0050;padding:2px 8px;border-radius:4px;font-size:10px;font-weight:700;color:#fff}
+.binfo .desc{font-size:13px;line-height:1.5;margin-bottom:4px;font-weight:400;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.binfo .tags{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.binfo .tags span{font-size:12px;color:#69c9ff;font-weight:500}
+
+/* Product card */
+.pcard{position:absolute;bottom:88px;left:14px;right:14px;z-index:50;display:flex;align-items:center;gap:10px;background:rgba(255,255,255,0.95);border-radius:12px;padding:10px 12px;cursor:pointer;color:#111}
+.pcard .pimg{width:52px;height:52px;border-radius:8px;overflow:hidden;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:22px;background:#f0f0f0}
+.pcard .pdet{flex:1;min-width:0}
+.pcard .pname{font-size:12px;font-weight:500;color:#333;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pcard .ppr{display:flex;align-items:center;gap:6px}
+.pcard .pdisc{color:#ff0050;font-size:14px;font-weight:800}
+.pcard .pprice{font-size:14px;font-weight:700;color:#111}
+.pcard .pcpn{font-size:9px;background:#ff0050;color:#fff;padding:1px 5px;border-radius:3px;font-weight:700}
+.pcard .pcart{width:40px;height:40px;border-radius:50%;background:#ff0050;display:flex;align-items:center;justify-content:center;flex-shrink:0;cursor:pointer}
+.pcard .pcart svg{fill:#fff;width:20px;height:20px}
+
+/* Progress */
+.pbar{position:absolute;bottom:82px;left:0;right:0;height:2px;background:rgba(255,255,255,0.15);z-index:60}
+.pbar .fill{height:100%;background:#fff;width:0%;transition:width .1s linear}
+
+/* Bottom nav - matching reference */
+.bnav{position:absolute;bottom:0;left:0;right:0;height:82px;background:rgba(0,0,0,0.95);display:flex;align-items:flex-start;padding-top:10px;z-index:80;border-top:1px solid rgba(255,255,255,0.08)}
+.bnav .ni{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer}
+.bnav .ni .ic{font-size:22px;height:26px;display:flex;align-items:center;justify-content:center}
+.bnav .ni .lb{font-size:10px;color:rgba(255,255,255,0.45);font-weight:400}
+.bnav .ni.on .lb{color:#fff;font-weight:500}
+
+/* Live inline - when live plays in feed */
+.live-badge-top{position:absolute;top:90px;left:16px;z-index:55;display:none;align-items:center;gap:6px}
+.live-badge-top.show{display:flex}
+.live-badge-top .ldot{width:7px;height:7px;border-radius:50%;background:#ff0050;animation:pls 1s infinite}
+@keyframes pls{0%,100%{opacity:1}50%{opacity:.4}}
+.live-badge-top .ltxt{background:rgba(255,0,80,.9);padding:3px 10px;border-radius:4px;font-size:11px;font-weight:700}
+.live-badge-top .lv{background:rgba(0,0,0,.5);padding:3px 10px;border-radius:4px;font-size:11px}
+
+/* Live dim + enter */
+.live-dim{position:absolute;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0);transition:background .6s;z-index:52;pointer-events:none}
+.live-dim.on{background:rgba(0,0,0,.6);pointer-events:auto}
+.live-enter{position:absolute;bottom:180px;left:50%;transform:translateX(-50%);z-index:53;display:none;flex-direction:column;align-items:center;gap:8px}
+.live-enter.show{display:flex}
+.live-enter button{background:#ff0050;color:#fff;border:none;padding:14px 34px;border-radius:28px;font-size:15px;font-weight:700;cursor:pointer;font-family:'Pretendard',sans-serif;box-shadow:0 4px 20px rgba(255,0,80,.4);animation:pulseBtn 2s infinite}
+@keyframes pulseBtn{0%,100%{box-shadow:0 4px 20px rgba(255,0,80,.4)}50%{box-shadow:0 4px 30px rgba(255,0,80,.7)}}
+.live-enter .ltimer{font-size:12px;color:rgba(255,255,255,.6);margin-top:2px}
+
+/* Live CTA banner (for non-live shorts) */
+.lcta{position:absolute;top:90px;left:12px;right:12px;z-index:55;display:none;align-items:center;gap:10px;background:rgba(255,0,80,.12);backdrop-filter:blur(12px);border:1px solid rgba(255,0,80,.25);border-radius:12px;padding:10px 14px;cursor:pointer}
+.lcta.show{display:flex}
+.lcta .cdot{width:7px;height:7px;border-radius:50%;background:#ff0050;animation:pls 1s infinite;flex-shrink:0}
+.lcta .ctxt{flex:1;font-size:12px;line-height:1.4}
+.lcta .ctxt b{display:block;font-size:13px;font-weight:600}
+.lcta .carr{font-size:18px;color:rgba(255,255,255,.5)}
+
+/* 라이브예고 Tab */
+.preview-tab{position:absolute;top:82px;left:0;right:0;bottom:82px;z-index:70;display:none;flex-direction:column;background:#000;overflow-y:auto;padding:12px 14px 20px;gap:14px}
+.preview-tab.show{display:flex}
+.preview-tab::-webkit-scrollbar{display:none}
+.pv-card{background:#1a1a1a;border-radius:16px;overflow:hidden;cursor:pointer}
+.pv-card .pv-img{width:100%;aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.pv-card .pv-img canvas{width:100%;height:100%}
+.pv-card .pv-overlay{position:absolute;top:0;left:0;right:0;bottom:0;display:flex;flex-direction:column;justify-content:flex-end;padding:12px;background:linear-gradient(transparent 40%,rgba(0,0,0,.7))}
+.pv-card .pv-live-tag{position:absolute;top:10px;left:10px;background:#ff0050;padding:3px 10px;border-radius:4px;font-size:11px;font-weight:700;display:flex;align-items:center;gap:4px}
+.pv-card .pv-time{position:absolute;top:10px;right:10px;background:rgba(0,0,0,.6);padding:3px 8px;border-radius:4px;font-size:11px}
+.pv-card .pv-body{padding:12px 14px 14px}
+.pv-card .pv-seller{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.pv-card .pv-avatar{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px}
+.pv-card .pv-sname{font-size:13px;font-weight:600}
+.pv-card .pv-sdate{font-size:11px;color:rgba(255,255,255,.4);margin-left:auto}
+.pv-card .pv-title{font-size:14px;font-weight:600;margin-bottom:6px;line-height:1.4}
+.pv-card .pv-desc{font-size:12px;color:rgba(255,255,255,.5);margin-bottom:12px;line-height:1.4}
+.pv-card .pv-cta{width:100%;padding:11px;border:none;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;font-family:'Pretendard',sans-serif;background:rgba(255,0,80,.1);color:#ff0050;border:1px solid rgba(255,0,80,.3);transition:all .2s}
+.pv-card .pv-cta:active{background:#ff0050;color:#fff}
+
+/* 라이브예고 Modal */
+.pv-modal{position:absolute;top:0;left:0;right:0;bottom:0;z-index:300;display:none;flex-direction:column;justify-content:flex-end;background:rgba(0,0,0,.6)}
+.pv-modal.show{display:flex}
+.pv-modal .pm-content{background:#1a1a1a;border-radius:24px 24px 0 0;padding:20px;max-height:75%;overflow-y:auto;animation:sUp .3s}
+@keyframes sUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.pv-modal .pm-handle{width:36px;height:4px;background:rgba(255,255,255,.2);border-radius:2px;margin:0 auto 16px}
+.pv-modal .pm-banner{width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;margin-bottom:16px;position:relative;display:flex;align-items:center;justify-content:center}
+.pv-modal .pm-banner canvas{width:100%;height:100%}
+.pv-modal .pm-ltag{position:absolute;top:10px;left:10px;background:#ff0050;padding:4px 12px;border-radius:6px;font-size:12px;font-weight:700}
+.pv-modal .pm-title{font-size:18px;font-weight:700;margin-bottom:6px;line-height:1.4}
+.pv-modal .pm-meta{font-size:13px;color:rgba(255,255,255,.5);margin-bottom:16px}
+.pv-modal .pm-seller{display:flex;align-items:center;gap:10px;padding:14px 0;border-top:1px solid rgba(255,255,255,.08);border-bottom:1px solid rgba(255,255,255,.08);margin-bottom:16px}
+.pv-modal .pm-av{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px}
+.pv-modal .pm-sinfo{flex:1}
+.pv-modal .pm-sn{font-size:14px;font-weight:600}
+.pv-modal .pm-sf{font-size:12px;color:rgba(255,255,255,.4)}
+.pv-modal .pm-fbtn{padding:7px 18px;border-radius:20px;border:1px solid rgba(255,255,255,.3);background:transparent;color:#fff;font-size:12px;font-weight:500;cursor:pointer;font-family:'Pretendard',sans-serif}
+.pv-modal .pm-products{margin-bottom:16px}
+.pv-modal .pm-plabel{font-size:13px;font-weight:600;margin-bottom:10px}
+.pv-modal .pm-plist{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px}
+.pv-modal .pm-plist::-webkit-scrollbar{display:none}
+.pv-modal .pm-pi{width:120px;flex-shrink:0;cursor:pointer}
+.pv-modal .pm-pimg{width:100%;aspect-ratio:1;border-radius:10px;margin-bottom:6px;display:flex;align-items:center;justify-content:center;font-size:28px}
+.pv-modal .pm-ppn{font-size:11px;color:rgba(255,255,255,.7);margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pv-modal .pm-ppp{font-size:12px;font-weight:700}
+.pv-modal .pm-alarm{width:100%;padding:14px;border:none;border-radius:12px;font-size:15px;font-weight:700;cursor:pointer;font-family:'Pretendard',sans-serif;background:#ff0050;color:#fff;display:flex;align-items:center;justify-content:center;gap:8px}
+.pv-modal .pm-alarm.done{background:rgba(255,255,255,.1);color:rgba(255,255,255,.6)}
+
+/* Empty states */
+.estate{position:absolute;top:82px;left:0;right:0;bottom:82px;display:none;flex-direction:column;align-items:center;justify-content:flex-start;padding:40px 24px;z-index:70;background:#000;overflow-y:auto}
+.estate.show{display:flex}
+.estate .ei{font-size:48px;margin-bottom:16px}
+.estate .et{font-size:16px;font-weight:600;margin-bottom:4px;text-align:center}
+.estate .es{font-size:13px;color:rgba(255,255,255,.45);text-align:center;margin-bottom:24px;line-height:1.5}
+.egrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:300px}
+.ecard{border-radius:14px;aspect-ratio:9/16;position:relative;overflow:hidden;cursor:pointer}
+.ecard .elb{position:absolute;bottom:0;left:0;right:0;padding:10px;background:linear-gradient(transparent,rgba(0,0,0,.8));font-size:11px;font-weight:500}
+.ecta{margin-top:20px;padding:12px 32px;background:#ff0050;border:none;color:#fff;border-radius:25px;font-size:14px;font-weight:600;cursor:pointer;font-family:'Pretendard',sans-serif}
+
+/* Follow end module - 4 live cards */
+.fend{position:absolute;top:82px;left:0;right:0;bottom:82px;z-index:70;background:#000;display:none;flex-direction:column;align-items:center;padding:16px 16px 12px;overflow:hidden}
+.fend.show{display:flex}
+.fend .ft{font-size:15px;font-weight:600;margin-bottom:4px;flex-shrink:0}
+.fend .fs{font-size:12px;color:rgba(255,255,255,.45);margin-bottom:12px;flex-shrink:0}
+.fend .fgrid{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:10px;width:100%;flex:1;min-height:0}
+.fend .fcard{border-radius:14px;position:relative;overflow:hidden;cursor:pointer;min-height:0}
+.fend .fcard .flive{position:absolute;top:8px;left:8px;background:#ff0050;padding:2px 8px;border-radius:4px;font-size:10px;font-weight:700;display:flex;align-items:center;gap:3px}
+.fend .fcard .flb{position:absolute;bottom:0;left:0;right:0;padding:10px;background:linear-gradient(transparent,rgba(0,0,0,.85));font-size:11px;line-height:1.3}
+.fend .fcard .flb b{display:block;font-size:12px;margin-bottom:2px}
+
+/* Login modal */
+.lmodal{position:absolute;bottom:0;left:0;right:0;z-index:300;background:#1a1a1a;border-radius:24px 24px 0 0;padding:28px 24px 40px;display:none}
+.lmodal.show{display:block;animation:sUp .3s}
+.lmodal h3{font-size:18px;font-weight:700;margin-bottom:6px}
+.lmodal p{font-size:13px;color:rgba(255,255,255,.45);margin-bottom:24px}
+.lmodal .lbtn{width:100%;padding:14px;border:none;border-radius:12px;font-size:15px;font-weight:600;cursor:pointer;margin-bottom:10px;font-family:'Pretendard',sans-serif}
+.lmodal .kk{background:#FEE500;color:#3C1E1E}
+.lmodal .cc{background:rgba(255,255,255,.1);color:#fff}
+
+/* Settings */
+.setpanel{position:absolute;top:0;left:0;right:0;bottom:0;z-index:500;background:rgba(0,0,0,.92);display:none;flex-direction:column;padding:60px 20px 20px;overflow-y:auto}
+.setpanel.show{display:flex}
+.setpanel .stitle{font-size:18px;font-weight:700;margin-bottom:20px;display:flex;justify-content:space-between;align-items:center}
+.setpanel .sclose{font-size:22px;cursor:pointer;padding:4px}
+.setpanel .sg{margin-bottom:18px}
+.setpanel .sl{font-size:12px;color:rgba(255,255,255,.5);margin-bottom:8px;font-weight:500}
+.setpanel .sr{display:flex;gap:8px;flex-wrap:wrap}
+.setpanel .sc{padding:8px 16px;border-radius:20px;font-size:12px;cursor:pointer;border:1px solid rgba(255,255,255,.15);background:transparent;color:rgba(255,255,255,.7);font-family:'Pretendard',sans-serif;transition:all .2s;font-weight:500}
+.setpanel .sc.on{background:#ff0050;border-color:#ff0050;color:#fff}
+
+/* Swipe hint */
+.shint{position:absolute;bottom:110px;left:50%;transform:translateX(-50%);z-index:55;font-size:11px;color:rgba(255,255,255,.3);animation:bup 1.5s infinite}
+@keyframes bup{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(-6px)}}
+
+/* Settings toggle btn */
+.setbtn{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);z-index:999;background:#ff0050;color:#fff;border:none;padding:9px 22px;border-radius:22px;font-size:12px;font-weight:600;cursor:pointer;font-family:'Pretendard',sans-serif;box-shadow:0 4px 20px rgba(255,0,80,.4)}
+</style>
+</head>
+<body>
+
+<div class="phone" id="app">
+  <div class="sbar"><span class="t">8:06</span><span class="r">📶 🔋</span></div>
+  <div class="sbar"><span class="dot3" onclick="toggleSet()">⋮</span></div>
+
+  <div class="ntabs" id="navTabs"></div>
+
+  <div class="player" id="playerArea">
+    <canvas id="mainCanvas" width="375" height="812"></canvas>
+  </div>
+
+  <!-- Live badge top -->
+  <div class="live-badge-top" id="liveBadge">
+    <div class="ldot"></div>
+    <span class="ltxt">LIVE</span>
+    <span class="lv">👁 1,234</span>
+  </div>
+
+  <!-- Live dim + enter (inline in player) -->
+  <div class="live-dim" id="liveDim"></div>
+  <div class="live-enter" id="liveEnter">
+    <button id="liveEnterBtn">라이브 입장하기</button>
+    <div class="ltimer" id="liveTimerTxt"></div>
+  </div>
+
+  <!-- (removed) -->
+
+  <!-- Right actions -->
+  <div class="ract" id="rightActions"></div>
+
+  <!-- Bottom info -->
+  <div class="binfo" id="bottomInfo"></div>
+
+  <!-- Product card -->
+  <div class="pcard" id="productCard" style="display:none"></div>
+
+  <!-- Progress -->
+  <div class="pbar"><div class="fill" id="progFill"></div></div>
+
+  <!-- Swipe hint -->
+  <div class="shint" id="swHint">↑ 위로 스와이프</div>
+
+  <!-- 라이브예고 Tab content -->
+  <div class="preview-tab" id="previewTab"></div>
+
+  <!-- 라이브예고 Modal -->
+  <div class="pv-modal" id="pvModal">
+    <div class="pm-content" id="pvModalContent"></div>
+  </div>
+
+  <!-- Live grid for C variant (shown at position 5 in feed) -->
+  <div class="fend" id="liveGrid" style="display:none">
+    <div class="ft">지금 인기 라이브</div>
+    <div class="fs">실시간 랭킹순으로 추천해드려요</div>
+    <div class="fgrid" id="liveGridCards"></div>
+    <button class="ecta" style="margin-top:16px" onclick="skipLiveGrid()">계속 쇼츠 보기 ↓</button>
+  </div>
+
+  <!-- Empty states -->
+  <div class="estate" id="estNotLogin">
+    <div class="ei">🔒</div>
+    <div class="et">로그인이 필요해요</div>
+    <div class="es">로그인하고 관심있는 그리퍼를<br>팔로우해보세요!</div>
+    <div class="egrid">
+      <div class="ecard" style="background:linear-gradient(135deg,#FF6347,#FFA07A)"><div class="elb">🔥 트렌딩 쇼츠</div></div>
+      <div class="ecard" style="background:linear-gradient(135deg,#4169E1,#87CEEB)"><div class="elb">✨ 추천 쇼츠</div></div>
+    </div>
+    <button class="ecta" onclick="showLogin()">로그인 / 회원가입</button>
+  </div>
+  <div class="estate" id="estNoFollow">
+    <div class="ei">👀</div>
+    <div class="et">아직 팔로잉한 그리퍼가 없어요</div>
+    <div class="es">관심있는 그리퍼를 팔로우하고<br>새로운 쇼츠를 받아보세요!</div>
+    <div class="egrid">
+      <div class="ecard" style="background:linear-gradient(135deg,#FF69B4,#FFB6C1)"><div class="elb">💄 뷰티하울</div></div>
+      <div class="ecard" style="background:linear-gradient(135deg,#2E8B57,#90EE90)"><div class="elb">💪 핏블리</div></div>
+      <div class="ecard" style="background:linear-gradient(135deg,#DAA520,#FFD700)"><div class="elb">🍗 닭가슴살연구소</div></div>
+      <div class="ecard" style="background:linear-gradient(135deg,#9370DB,#DDA0DD)"><div class="elb">🧴 스킨랩</div></div>
+    </div>
+  </div>
+  <div class="estate" id="estFollowNoShorts">
+    <div class="ei">📭</div>
+    <div class="et">팔로잉의 쇼츠가 아직 없어요</div>
+    <div class="es">이 쇼츠는 어때요?</div>
+    <div class="egrid">
+      <div class="ecard" style="background:linear-gradient(135deg,#FF6347,#FFA07A)"><div class="elb">추천 1번 쇼츠</div></div>
+      <div class="ecard" style="background:linear-gradient(135deg,#4169E1,#87CEEB)"><div class="elb">인기 1번 쇼츠</div></div>
+      <div class="ecard" style="background:linear-gradient(135deg,#2E8B57,#90EE90)"><div class="elb">추천 2번 쇼츠</div></div>
+      <div class="ecard" style="background:linear-gradient(135deg,#9370DB,#DDA0DD)"><div class="elb">인기 2번 쇼츠</div></div>
+    </div>
+    <button class="ecta" onclick="goTab('추천')">추천 쇼츠 보기</button>
+  </div>
+
+  <!-- Follow end module - 4 LIVE cards -->
+  <div class="fend" id="followEnd">
+    <div class="ft">팔로잉 쇼츠를 모두 시청했어요</div>
+    <div class="fs">지금 진행 중인 라이브를 확인해보세요!</div>
+    <div class="fgrid" id="fendGrid"></div>
+  </div>
+
+  <!-- Login modal -->
+  <div class="lmodal" id="loginModal">
+    <h3>로그인</h3>
+    <p>로그인하고 나만의 쇼츠 피드를 만들어보세요</p>
+    <button class="lbtn kk" onclick="doLogin()">카카오로 시작하기</button>
+    <button class="lbtn cc" onclick="hideLogin()">닫기</button>
+  </div>
+
+  <!-- Settings -->
+  <div class="setpanel" id="setPanel">
+    <div class="stitle">프로토타입 설정<span class="sclose" onclick="toggleSet()">✕</span></div>
+    <div class="sg">
+      <div class="sl">A/B/C 테스트 그룹</div>
+      <div class="sr">
+        <button class="sc" data-g="ab" onclick="setAB('A',this)">A: 민짜 (탭/라이브 없음)</button>
+        <button class="sc on" data-g="ab" onclick="setAB('B',this)">B: 탭 + 인라인 라이브</button>
+        <button class="sc" data-g="ab" onclick="setAB('C',this)">C: 탭 + 그리드 라이브</button>
+      </div>
+    </div>
+    <div class="sg">
+      <div class="sl">라이브 미리보기 후 딤 처리 시간 (B안 전용)</div>
+      <div class="sr">
+        <button class="sc" data-g="tm" onclick="setTimer(5,this)">5초</button>
+        <button class="sc on" data-g="tm" onclick="setTimer(10,this)">10초</button>
+        <button class="sc" data-g="tm" onclick="setTimer(15,this)">15초</button>
+      </div>
+    </div>
+    <div class="sg">
+      <div class="sl">팔로잉 탭 케이스</div>
+      <div class="sr">
+        <button class="sc" data-g="fc" onclick="setFC('notLogin',this)">비로그인</button>
+        <button class="sc" data-g="fc" onclick="setFC('noFollow',this)">팔로잉 없음</button>
+        <button class="sc" data-g="fc" onclick="setFC('noShorts',this)">쇼츠 없음</button>
+        <button class="sc on" data-g="fc" onclick="setFC('normal',this)">정상</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom nav -->
+  <div class="bnav">
+    <div class="ni"><div class="ic">🏠</div><div class="lb">홈</div></div>
+    <div class="ni on"><div class="ic">▶️</div><div class="lb" style="color:#fff">쇼츠</div></div>
+    <div class="ni"><div class="ic">🛍️</div><div class="lb">쇼핑</div></div>
+    <div class="ni"><div class="ic">🎁</div><div class="lb">혜택</div></div>
+    <div class="ni"><div class="ic">👤</div><div class="lb">MY</div></div>
+  </div>
+</div>
+
+<button class="setbtn" onclick="toggleSet()">⚙️ 프로토타입 설정</button>
+
+<script>
+// ===== DATA =====
+const D = {
+  추천: [
+    {id:'r1',u:'혜민카페',d:'"버터 향을 선물합니다." 겉은 바삭하고 속은 촉촉한 파운드케이크',tg:['#간식','#베이킹'],pn:'두바이 쫀득쿠키',pp:'10,500원',pd:'13%',c1:'#8B4513',c2:'#D2691E',em:'🍰',lk:342,cm:28,live:0},
+    {id:'r2',u:'핏블리',d:'하루 10분! 뱃살 빠지는 운동 루틴 공개',tg:['#다이어트','#운동'],pn:'프로틴 쉐이크',pp:'29,900원',pd:'20%',c1:'#1a6b3c',c2:'#5cb85c',em:'💪',lk:1203,cm:89,live:0},
+    {id:'r3',u:'뷰티하울',d:'요즘 핫한 쿠션 파데 3종 비교 리뷰',tg:['#뷰티','#메이크업'],pn:'글로우 쿠션',pp:'35,000원',pd:'25%',c1:'#c2185b',c2:'#f06292',em:'💄',lk:876,cm:156,live:0},
+    {id:'r4',u:'닭가슴살연구소',d:'맛없는 닭가슴살은 이제 그만! 꿀조합 레시피',tg:['#닭가슴살','#다이어트'],pn:'훈제 닭가슴살 10팩',pp:'19,900원',pd:'30%',c1:'#b8860b',c2:'#ffd700',em:'🍗',lk:2341,cm:203,live:0},
+    {id:'r5',u:'혜민카페',d:'파운드케이크 & 쿠키 라이브 판매',tg:['#간식','#라이브'],pn:'쿠키세트',pp:'25,000원',pd:'10%',c1:'#c62828',c2:'#ff5252',em:'🔴',lk:0,cm:0,live:1},
+    {id:'r6',u:'홈스타일링',d:'10만원으로 방 분위기 확 바꾸는 법',tg:['#홈데코','#인테리어'],pn:'LED 무드등 세트',pp:'15,900원',pd:'40%',c1:'#283593',c2:'#5c6bc0',em:'💡',lk:567,cm:45,live:0},
+    {id:'r7',u:'간식창고',d:'편의점 신상 과자 10개 먹방 리뷰',tg:['#간식','#먹방'],pn:'과자 선물세트',pp:'12,000원',pd:'15%',c1:'#bf360c',c2:'#ff7043',em:'🍬',lk:1890,cm:312,live:0},
+    {id:'r8',u:'스킨랩',d:'피부과 의사가 추천하는 겨울 보습 루틴',tg:['#뷰티','#스킨케어'],pn:'세라마이드 크림',pp:'42,000원',pd:'35%',c1:'#6a1b9a',c2:'#ab47bc',em:'🧴',lk:3201,cm:445,live:0},
+    {id:'r9',u:'헬시밀',d:'직장인 도시락 일주일 식단 공개',tg:['#다이어트','#도시락'],pn:'도시락 용기 세트',pp:'8,900원',pd:'10%',c1:'#00695c',c2:'#26a69a',em:'🍱',lk:445,cm:67,live:0},
+    {id:'r10',u:'뷰티하울',d:'봄 신상 메이크업 쇼 라이브',tg:['#뷰티','#라이브'],pn:'립스틱 세트',pp:'32,000원',pd:'20%',c1:'#ad1457',c2:'#ec407a',em:'🔴',lk:0,cm:0,live:1},
+    {id:'r11',u:'달콤베이커리',d:'크로플 만들기 초간단 레시피',tg:['#간식','#레시피'],pn:'크로플 메이커',pp:'32,000원',pd:'20%',c1:'#e65100',c2:'#ffab40',em:'🧇',lk:2100,cm:180,live:0},
+    {id:'r12',u:'러닝크루',d:'초보 러너를 위한 5km 완주 가이드',tg:['#운동','#러닝'],pn:'러닝화',pp:'89,000원',pd:'15%',c1:'#0d47a1',c2:'#42a5f5',em:'🏃',lk:980,cm:74,live:0},
+    {id:'r13',u:'펫프렌즈',d:'강아지 간식 직접 만들어 봤습니다',tg:['#반려동물','#간식'],pn:'수제간식 키트',pp:'15,000원',pd:'10%',c1:'#4e342e',c2:'#8d6e63',em:'🐶',lk:3400,cm:290,live:0},
+    {id:'r14',u:'테크리뷰',d:'10만원대 가성비 이어폰 비교',tg:['#테크','#리뷰'],pn:'무선이어폰',pp:'49,900원',pd:'30%',c1:'#37474f',c2:'#78909c',em:'🎧',lk:5600,cm:410,live:0},
+    {id:'r15',u:'플랜트맘',d:'실내 공기정화 식물 TOP5',tg:['#홈데코','#식물'],pn:'공기정화 식물세트',pp:'25,000원',pd:'20%',c1:'#1b5e20',c2:'#66bb6a',em:'🌿',lk:1240,cm:95,live:0},
+    {id:'r16',u:'카페투어',d:'서울 성수동 힙한 카페 3곳',tg:['#카페','#성수'],pn:'드립백 세트',pp:'18,000원',pd:'15%',c1:'#3e2723',c2:'#795548',em:'☕',lk:4300,cm:350,live:0},
+    {id:'r17',u:'요가메이트',d:'5분 아침 요가로 하루를 시작하세요',tg:['#운동','#요가'],pn:'요가매트',pp:'22,000원',pd:'25%',c1:'#4a148c',c2:'#9c27b0',em:'🧘',lk:1870,cm:130,live:0},
+    {id:'r18',u:'북클럽',d:'이번 달 꼭 읽어야 할 책 3권',tg:['#도서','#추천'],pn:'베스트셀러 세트',pp:'38,000원',pd:'10%',c1:'#1a237e',c2:'#5c6bc0',em:'📚',lk:760,cm:55,live:0},
+    {id:'r19',u:'쿡방연구소',d:'15분 완성 원팬 파스타 레시피',tg:['#레시피','#요리'],pn:'파스타 세트',pp:'12,900원',pd:'20%',c1:'#b71c1c',c2:'#ef5350',em:'🍝',lk:6200,cm:520,live:0},
+    {id:'r20',u:'트래블로그',d:'제주도 3박4일 가성비 여행 코스',tg:['#여행','#제주'],pn:'제주 숙소 쿠폰',pp:'50,000원',pd:'40%',c1:'#0097a7',c2:'#4dd0e1',em:'✈️',lk:8900,cm:670,live:0},
+  ],
+  랭킹: [
+    {id:'h1',u:'스킨랩',d:'🔥 올해 최고 선크림 TOP3',tg:['#뷰티'],pn:'워터리 선크림',pp:'18,000원',pd:'30%',c1:'#e65100',c2:'#ff9800',em:'☀️',lk:8901,cm:1203,live:0},
+    {id:'h2',u:'간식창고',d:'이 과자 안먹어본 사람 없게 해주세요',tg:['#간식'],pn:'꿀버터칩',pp:'3,500원',pd:'0%',c1:'#b71c1c',c2:'#f44336',em:'🔥',lk:15234,cm:2341,live:0},
+    {id:'h3',u:'핏블리',d:'2주만에 -5kg 식단 전격 공개',tg:['#다이어트'],pn:'다이어트 도시락',pp:'39,900원',pd:'20%',c1:'#006064',c2:'#00bcd4',em:'📉',lk:12000,cm:1567,live:0},
+    {id:'h4',u:'홈스타일링',d:'원룸 인테리어 Before & After',tg:['#홈데코'],pn:'행잉플랜트',pp:'12,900원',pd:'15%',c1:'#4527a0',c2:'#7e57c2',em:'🏡',lk:6789,cm:890,live:0},
+    {id:'h5',u:'간식창고',d:'수입과자 100종 시식 라이브',tg:['#간식','#라이브'],pn:'수입과자 박스',pp:'29,900원',pd:'25%',c1:'#c62828',c2:'#ef5350',em:'🔴',lk:0,cm:0,live:1},
+    {id:'h6',u:'헬시밀',d:'한 달 3만원 건강 식단 챌린지',tg:['#다이어트'],pn:'잡곡밥 세트',pp:'15,900원',pd:'10%',c1:'#1b5e20',c2:'#4caf50',em:'🥗',lk:4532,cm:567,live:0},
+  ],
+  팔로잉: [
+    {id:'f1',u:'혜민카페',d:'오늘의 베이킹 브이로그 🎂',tg:['#베이킹'],pn:'파운드케이크',pp:'15,000원',pd:'10%',c1:'#6d4c41',c2:'#a1887f',em:'🎂',lk:123,cm:15,live:0},
+    {id:'f2',u:'핏블리',d:'아침 스트레칭 루틴 따라하기',tg:['#운동'],pn:'요가매트',pp:'19,900원',pd:'25%',c1:'#2e7d32',c2:'#66bb6a',em:'🧘',lk:567,cm:34,live:0},
+    {id:'f3',u:'뷰티하울',d:'데일리 메이크업 5분 완성',tg:['#뷰티'],pn:'멀티팔레트',pp:'28,000원',pd:'15%',c1:'#880e4f',c2:'#e91e63',em:'💋',lk:890,cm:78,live:0},
+  ]
+};
+
+const LIVE_PREVIEW = [
+  {u:'혜민카페',t:'파운드케이크 & 쿠키 특가 라이브',dt:'오늘 20:00',c1:'#8B4513',c2:'#D2691E',em:'🍰',f:'2.3만',prods:[{n:'두바이 쫀득쿠키',p:'10,500원',em:'🍪',bg:'#8B4513'},{n:'레몬 파운드케이크',p:'18,000원',em:'🧁',bg:'#CD853F'},{n:'시나몬롤 세트',p:'22,000원',em:'🍩',bg:'#A0522D'}]},
+  {u:'뷰티하울',t:'봄 신상 메이크업 전격 공개!',dt:'내일 14:00',c1:'#c2185b',c2:'#f06292',em:'💄',f:'1.8만',prods:[{n:'글로우 쿠션',p:'35,000원',em:'💋',bg:'#c2185b'},{n:'립틴트 3종',p:'24,000원',em:'💅',bg:'#ad1457'}]},
+  {u:'핏블리',t:'여름 대비 홈트 챌린지 시작',dt:'3/20 19:00',c1:'#1a6b3c',c2:'#5cb85c',em:'💪',f:'3.1만',prods:[{n:'프로틴 쉐이크',p:'29,900원',em:'🥤',bg:'#1a6b3c'},{n:'운동 밴드 세트',p:'15,000원',em:'🏋️',bg:'#2e7d32'}]},
+  {u:'간식창고',t:'수입과자 50% 할인 라이브',dt:'3/21 20:00',c1:'#bf360c',c2:'#ff7043',em:'🍬',f:'5.2만',prods:[{n:'과자 선물세트',p:'12,000원',em:'🍫',bg:'#bf360c'},{n:'초콜릿 박스',p:'18,000원',em:'🍭',bg:'#e65100'}]},
+];
+
+const LIVE_RANK = [
+  {u:'간식창고',t:'수입과자 100종 시식',v:'2,341',c1:'#bf360c',c2:'#ff7043',em:'🍬'},
+  {u:'혜민카페',t:'파운드케이크 라이브',v:'1,234',c1:'#8B4513',c2:'#D2691E',em:'🍰'},
+  {u:'뷰티하울',t:'봄 메이크업 쇼',v:'987',c1:'#c2185b',c2:'#f06292',em:'💄'},
+  {u:'핏블리',t:'홈트 같이해요',v:'654',c1:'#1a6b3c',c2:'#5cb85c',em:'💪'},
+  {u:'스킨랩',t:'선크림 비교 라이브',v:'543',c1:'#e65100',c2:'#ff9800',em:'☀️'},
+  {u:'홈스타일링',t:'인테리어 Q&A',v:'432',c1:'#283593',c2:'#5c6bc0',em:'🏡'},
+  {u:'헬시밀',t:'건강식단 쿡방',v:'321',c1:'#00695c',c2:'#26a69a',em:'🥗'},
+  {u:'닭가슴살연구소',t:'닭가슴살 먹방',v:'210',c1:'#b8860b',c2:'#ffd700',em:'🍗'},
+];
+
+// ===== STATE =====
+let S = {tab:'추천',idx:0,timer:10,fc:'normal',liveCD:null,abtest:'B'};
+let stopAnim = null;
+
+// ===== CANVAS VIDEO SIM =====
+function animCanvas(cv,c1,c2,em,isLive){
+  if(!cv)return null;
+  const ctx=cv.getContext('2d');
+  cv.width=375;cv.height=812;
+  let f=0,id;
+  const persons=[
+    {x:.35,y:.45,s:1,sp:.003},{x:.65,y:.5,s:.8,sp:.004},{x:.5,y:.55,s:.6,sp:.005}
+  ];
+  const particles=Array.from({length:20},()=>({
+    x:Math.random(),y:Math.random(),r:Math.random()*3+1,sp:Math.random()*.005+.002,a:Math.random()*Math.PI*2
+  }));
+
+  function draw(){
+    f++;
+    const w=cv.width,h=cv.height;
+
+    // Dynamic gradient bg
+    const angle=f*.003;
+    const gx=Math.cos(angle)*w*.5+w*.5;
+    const gy=Math.sin(angle)*h*.3+h*.3;
+    const grd=ctx.createRadialGradient(gx,gy,50,w*.5,h*.5,h*.8);
+    grd.addColorStop(0,c1);
+    grd.addColorStop(.6,c2);
+    grd.addColorStop(1,'#111');
+    ctx.fillStyle=grd;
+    ctx.fillRect(0,0,w,h);
+
+    // Ambient light patches
+    for(let i=0;i<3;i++){
+      const lx=(Math.sin(f*.005+i*2.1)*.3+.5)*w;
+      const ly=(Math.cos(f*.004+i*1.7)*.3+.4)*h;
+      const lr=80+Math.sin(f*.01+i)*30;
+      const lg=ctx.createRadialGradient(lx,ly,0,lx,ly,lr);
+      lg.addColorStop(0,`rgba(255,255,255,.06)`);
+      lg.addColorStop(1,`rgba(255,255,255,0)`);
+      ctx.fillStyle=lg;
+      ctx.fillRect(0,0,w,h);
+    }
+
+    // Floating bokeh particles
+    particles.forEach(p=>{
+      p.a+=p.sp;
+      p.x+=Math.sin(p.a)*.001;
+      p.y-=.0005;
+      if(p.y<-.05){p.y=1.05;p.x=Math.random();}
+      const px=p.x*w,py=p.y*h;
+      ctx.beginPath();
+      ctx.arc(px,py,p.r,0,Math.PI*2);
+      ctx.fillStyle=`rgba(255,255,255,${.04+Math.sin(f*.02+p.a)*.03})`;
+      ctx.fill();
+    });
+
+    // Simulated person silhouettes (abstract shapes)
+    persons.forEach((p,i)=>{
+      const px=(p.x+Math.sin(f*p.sp+i)*.02)*w;
+      const py=(p.y+Math.cos(f*p.sp*.7+i)*.015)*h;
+      const sz=60*p.s+Math.sin(f*.02+i)*3;
+      // Head
+      ctx.beginPath();
+      ctx.arc(px,py-sz*.7,sz*.25,0,Math.PI*2);
+      ctx.fillStyle=`rgba(255,220,200,${.08*p.s})`;
+      ctx.fill();
+      // Body
+      ctx.beginPath();
+      ctx.ellipse(px,py,sz*.3,sz*.5,0,0,Math.PI*2);
+      ctx.fillStyle=`rgba(255,255,255,${.05*p.s})`;
+      ctx.fill();
+    });
+
+    // Center emoji with subtle bounce
+    const eSize=50+Math.sin(f*.025)*4;
+    ctx.font=`${eSize}px serif`;
+    ctx.textAlign='center';
+    ctx.textBaseline='middle';
+    const ey=h*.35+Math.sin(f*.02)*5;
+    // Glow behind emoji
+    const eg=ctx.createRadialGradient(w/2,ey,0,w/2,ey,60);
+    eg.addColorStop(0,`rgba(255,255,255,.08)`);
+    eg.addColorStop(1,`rgba(255,255,255,0)`);
+    ctx.fillStyle=eg;
+    ctx.fillRect(w/2-60,ey-60,120,120);
+    ctx.fillText(em,w/2,ey);
+
+    if(isLive){
+      // Pulsing live ring
+      const pr=35+Math.sin(f*.04)*8;
+      ctx.strokeStyle=`rgba(255,0,80,${.4+Math.sin(f*.05)*.3})`;
+      ctx.lineWidth=2;
+      ctx.beginPath();
+      ctx.arc(w/2,h*.27,pr,0,Math.PI*2);
+      ctx.stroke();
+
+      // Chat bubbles
+      const msgs=['🙋 와 대박 맛있겠다!','❤️ 쿠키 언제 나와요?','👏 포장 너무 예뻐요'];
+      msgs.forEach((m,i)=>{
+        const by=h*.55+i*32+Math.sin(f*.015+i)*.5;
+        const ba=Math.max(0,.5-i*.15);
+        ctx.fillStyle=`rgba(0,0,0,${ba*.5})`;
+        const tw=ctx.measureText(m).width+20;
+        ctx.beginPath();
+        ctx.roundRect?ctx.roundRect(16,by,Math.min(tw,200),26,13):ctx.fillRect(16,by,Math.min(tw,200),26);
+        ctx.fill();
+        ctx.fillStyle=`rgba(255,255,255,${ba})`;
+        ctx.font='11px Pretendard,sans-serif';
+        ctx.textAlign='left';
+        ctx.fillText(m,24,by+17);
+        ctx.textAlign='center';
+      });
+
+      // Viewer count animation
+      const vc=1200+Math.floor(Math.sin(f*.01)*50);
+      ctx.font='bold 12px Pretendard,sans-serif';
+      ctx.fillStyle='rgba(255,255,255,.5)';
+      ctx.fillText(`👁 ${vc.toLocaleString()}명 시청 중`,w/2,h*.24);
+    }
+
+    // Film grain
+    if(f%2===0){
+      for(let i=0;i<50;i++){
+        const gx=Math.random()*w,gy=Math.random()*h;
+        ctx.fillStyle=`rgba(255,255,255,${Math.random()*.02})`;
+        ctx.fillRect(gx,gy,1,1);
+      }
+    }
+
+    id=requestAnimationFrame(draw);
+  }
+  draw();
+  return ()=>cancelAnimationFrame(id);
+}
+
+function miniCanvas(cv,c1,c2,em){
+  if(!cv)return;
+  const ctx=cv.getContext('2d');
+  const w=cv.width=cv.offsetWidth*2||300;
+  const h=cv.height=cv.offsetHeight*2||170;
+  let f=0,id;
+  function draw(){
+    f++;
+    const grd=ctx.createLinearGradient(0,0,w,h);
+    grd.addColorStop(0,c1);
+    grd.addColorStop(1,c2);
+    ctx.fillStyle=grd;
+    ctx.fillRect(0,0,w,h);
+    for(let i=0;i<5;i++){
+      const px=(Math.sin(f*.008+i*1.3)*.3+.5)*w;
+      const py=(Math.cos(f*.006+i*1.7)*.3+.5)*h;
+      ctx.beginPath();
+      ctx.arc(px,py,15+Math.sin(f*.015+i)*5,0,Math.PI*2);
+      ctx.fillStyle=`rgba(255,255,255,.06)`;
+      ctx.fill();
+    }
+    ctx.font=`${Math.min(w,h)*.2}px serif`;
+    ctx.textAlign='center';
+    ctx.textBaseline='middle';
+    ctx.fillText(em,w/2,h/2);
+    id=requestAnimationFrame(draw);
+  }
+  draw();
+  return ()=>cancelAnimationFrame(id);
+}
+
+// ===== RENDER =====
+const TABS=['추천','랭킹','팔로잉'];
+
+function renderTabs(){
+  const el=document.getElementById('navTabs');
+  if(S.abtest==='A'){el.innerHTML='';el.style.display='none';return;}
+  el.style.display='';
+  el.innerHTML=TABS.map(t=>`<div class="ntab ${S.tab===t?'on':''}" onclick="goTab('${t}')">${t}</div>`).join('');
+}
+
+function goTab(t){
+  S.tab=t;S.idx=0;
+  clearLive();
+  hideAllEmpty();
+  document.getElementById('followEnd').classList.remove('show');
+  document.getElementById('previewTab').classList.remove('show');
+  document.getElementById('pvModal').classList.remove('show');
+  renderTabs();
+  if(t==='라이브예고'){
+    hidePlayer();
+    renderPreviewTab();
+  } else {
+    showPlayer();
+    renderShort();
+  }
+}
+
+function hidePlayer(){
+  ['rightActions','bottomInfo','productCard','liveBadge','liveDim','liveEnter','progFill','swHint'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el){el.style.display='none';el.classList.remove('show','on');}
+  });
+  document.getElementById('mainCanvas').style.display='none';
+}
+
+function showPlayer(){
+  document.getElementById('mainCanvas').style.display='block';
+  document.getElementById('rightActions').style.display='';
+  document.getElementById('bottomInfo').style.display='';
+}
+
+function hideAllEmpty(){
+  ['estNotLogin','estNoFollow','estFollowNoShorts'].forEach(id=>document.getElementById(id).classList.remove('show'));
+}
+
+function renderShort(){
+  const shorts=getShorts(S.tab);
+  if(!shorts||!shorts.length){hidePlayer();return;}
+
+  // Hide live grid
+  document.getElementById('liveGrid').classList.remove('show');
+  document.getElementById('liveGrid').style.display='none';
+
+  // Following cases
+  if(S.tab==='팔로잉'){
+    hideAllEmpty();
+    document.getElementById('followEnd').classList.remove('show');
+    if(S.fc==='notLogin'){hidePlayer();document.getElementById('estNotLogin').classList.add('show');return;}
+    if(S.fc==='noFollow'){hidePlayer();document.getElementById('estNoFollow').classList.add('show');return;}
+    if(S.fc==='noShorts'){hidePlayer();document.getElementById('estFollowNoShorts').classList.add('show');return;}
+  }
+  hideAllEmpty();
+
+  if(S.idx>=shorts.length){
+    if(S.tab==='팔로잉'){showFollowEnd();return;}
+    S.idx=shorts.length-1;
+  }
+
+  const s=shorts[S.idx];
+
+  // C variant: grid marker
+  if(s&&s._grid){showLiveGrid(s._gn);return;}
+
+  showPlayer();
+  const isLive=!!s.live;
+
+  // Canvas
+  if(stopAnim)stopAnim();
+  const cv=document.getElementById('mainCanvas');
+  stopAnim=animCanvas(cv,s.c1,s.c2,s.em,isLive);
+
+  // Live badge
+  const lb=document.getElementById('liveBadge');
+  if(isLive){lb.classList.add('show');lb.style.display='';}
+  else{lb.classList.remove('show');}
+
+  // Live dim/enter
+  const dim=document.getElementById('liveDim');
+  const ent=document.getElementById('liveEnter');
+  dim.classList.remove('on');dim.style.display='';
+  ent.classList.remove('show');ent.style.display='';
+  clearLive();
+  if(isLive&&S.abtest==='B') startLiveTimer();
+
+  // Right actions
+  const lkF=s.lk>1000?(s.lk/1000).toFixed(1)+'K':s.lk;
+  document.getElementById('rightActions').innerHTML=`
+    <div class="prof" style="background:linear-gradient(135deg,${s.c1},${s.c2})">${s.em}</div>
+    <div class="abtn" onclick="this.querySelector('.ic').textContent='❤️'"><div class="ic">🤍</div><div class="lb">${lkF}</div></div>
+    <div class="abtn"><div class="ic">💬</div><div class="lb">댓글</div></div>
+    <div class="abtn"><div class="ic">🎫</div><div class="lb">쿠폰</div></div>
+    <div class="abtn"><div class="ic">↗️</div><div class="lb">공유</div></div>
+  `;
+  document.getElementById('rightActions').style.display='';
+
+  // Bottom info
+  document.getElementById('bottomInfo').innerHTML=`
+    <div class="urow">
+      <span class="uname">${s.u}</span>
+      <button class="fbtn">팔로우</button>
+      ${isLive?'<span class="cpn" style="background:#ff0050">LIVE</span>':'<span class="cpn">쿠폰</span>'}
+    </div>
+    <div class="desc">${s.d}</div>
+    <div class="tags">${s.tg.map(t=>`<span>${t}</span>`).join('')}</div>
+  `;
+  document.getElementById('bottomInfo').style.display='';
+
+  // Product card
+  const pc=document.getElementById('productCard');
+  if(!isLive){
+    pc.innerHTML=`
+      <div class="pimg" style="background:linear-gradient(135deg,${s.c1},${s.c2})">${s.em}</div>
+      <div class="pdet">
+        <div class="pname">${s.pn}</div>
+        <div class="ppr"><span class="pdisc">${s.pd}</span><span class="pprice">${s.pp}</span><span class="pcpn">쿠폰</span></div>
+      </div>
+      <div class="pcart"><svg viewBox="0 0 24 24"><path d="M7 18c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm10 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zM7.16 6L5.21 2H1v2h2l3.6 7.59-1.35 2.44C4.52 15.37 5.48 17 7 17h12v-2H7l1.1-2h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49A1 1 0 0020.01 4H5.21l-.94-2z"/></svg></div>
+    `;
+    pc.style.display='flex';
+  } else {
+    pc.style.display='none';
+  }
+
+  // Progress
+  startProgress(isLive);
+
+  // Hint
+  const h=document.getElementById('swHint');
+  h.style.display=S.idx===0?'block':'none';
+  if(S.idx===0)setTimeout(()=>h.style.display='none',2500);
+}
+
+// Progress
+let progInt;
+function startProgress(isLive){
+  const f=document.getElementById('progFill');
+  f.style.display='';
+  f.style.width='0%';
+  clearInterval(progInt);
+  if(isLive){f.style.width='100%';return;}
+  let p=0;
+  progInt=setInterval(()=>{p+=.5;f.style.width=p+'%';if(p>=100)p=0;},100);
+}
+
+// Live timer inline
+function startLiveTimer(){
+  const dim=document.getElementById('liveDim');
+  const ent=document.getElementById('liveEnter');
+  const txt=document.getElementById('liveTimerTxt');
+  // Show button immediately (YouTube style - always visible)
+  ent.classList.add('show');
+  txt.textContent='';
+  dim.classList.remove('on');
+  let cd=S.timer;
+  S.liveCD=setInterval(()=>{
+    cd--;
+    if(cd<=0){
+      clearInterval(S.liveCD);
+      dim.classList.add('on');
+      txt.textContent='지금 라이브에 참여하세요!';
+    }
+  },1000);
+}
+
+function clearLive(){
+  clearInterval(S.liveCD);
+  document.getElementById('liveDim').classList.remove('on');
+  document.getElementById('liveEnter').classList.remove('show');
+}
+
+document.getElementById('liveEnterBtn').onclick=()=>{
+  // Simulate entering live
+  document.getElementById('liveDim').classList.remove('on');
+  document.getElementById('liveEnter').classList.remove('show');
+  document.getElementById('liveTimerTxt').textContent='';
+};
+
+// Follow end - 4 LIVE cards (랭킹순)
+function showFollowEnd(){
+  hidePlayer();
+  const el=document.getElementById('followEnd');
+  const grid=document.getElementById('fendGrid');
+  grid.innerHTML=LIVE_RANK.slice(0,4).map((l,i)=>`
+    <div class="fcard" style="background:linear-gradient(135deg,${l.c1},${l.c2})">
+      <div class="flive"><span style="width:6px;height:6px;border-radius:50%;background:#fff;display:inline-block"></span> LIVE</div>
+      <div style="position:absolute;top:32px;left:10px;font-size:28px;font-weight:900;color:rgba(255,255,255,.9);text-shadow:0 2px 8px rgba(0,0,0,.4)">${i+1}</div>
+      <div class="flb"><b>${l.u}</b>${l.t}<br>👁 ${l.v}명</div>
+    </div>
+  `).join('');
+  el.classList.add('show');
+}
+
+// 라이브예고 tab
+let miniAnims=[];
+function renderPreviewTab(){
+  const el=document.getElementById('previewTab');
+  el.innerHTML=LIVE_PREVIEW.map((p,i)=>`
+    <div class="pv-card" onclick="openPvModal(${i})">
+      <div class="pv-img">
+        <canvas class="pvc" data-i="${i}" width="700" height="340"></canvas>
+        <div class="pv-overlay">
+          <div class="pv-live-tag"><span style="width:6px;height:6px;border-radius:50%;background:#fff;display:inline-block"></span> 라이브 예고</div>
+          <div class="pv-time">📅 ${p.dt}</div>
+        </div>
+      </div>
+      <div class="pv-body">
+        <div class="pv-seller">
+          <div class="pv-avatar" style="background:linear-gradient(135deg,${p.c1},${p.c2})">${p.em}</div>
+          <div class="pv-sname">${p.u}</div>
+          <div class="pv-sdate">${p.dt}</div>
+        </div>
+        <div class="pv-title">${p.t}</div>
+        <div class="pv-desc">판매 예정 상품 ${p.prods.length}개 · 팔로워 ${p.f}</div>
+        <button class="pv-cta">🔔 라이브 알림 받기</button>
+      </div>
+    </div>
+  `).join('');
+  el.classList.add('show');
+
+  // Animate mini canvases
+  miniAnims.forEach(fn=>fn&&fn());
+  miniAnims=[];
+  setTimeout(()=>{
+    el.querySelectorAll('.pvc').forEach(cv=>{
+      const i=+cv.dataset.i;
+      const p=LIVE_PREVIEW[i];
+      cv.width=cv.offsetWidth*2||700;
+      cv.height=cv.offsetHeight*2||340;
+      miniAnims.push(miniCanvas(cv,p.c1,p.c2,p.em));
+    });
+  },50);
+}
+
+function openPvModal(i){
+  const p=LIVE_PREVIEW[i];
+  const el=document.getElementById('pvModal');
+  const c=document.getElementById('pvModalContent');
+  c.innerHTML=`
+    <div class="pm-handle"></div>
+    <div class="pm-banner">
+      <canvas class="pvm-cv" width="700" height="340"></canvas>
+      <div class="pm-ltag"><span style="width:6px;height:6px;border-radius:50%;background:#fff;display:inline-block"></span> 라이브 예고</div>
+    </div>
+    <div class="pm-title">${p.t}</div>
+    <div class="pm-meta">📅 ${p.dt} · 팔로워 ${p.f}</div>
+    <div class="pm-seller">
+      <div class="pm-av" style="background:linear-gradient(135deg,${p.c1},${p.c2})">${p.em}</div>
+      <div class="pm-sinfo"><div class="pm-sn">${p.u}</div><div class="pm-sf">팔로워 ${p.f}</div></div>
+      <button class="pm-fbtn">팔로우</button>
+    </div>
+    <div class="pm-products">
+      <div class="pm-plabel">판매 예정 상품</div>
+      <div class="pm-plist">
+        ${p.prods.map(pr=>`
+          <div class="pm-pi">
+            <div class="pm-pimg" style="background:${pr.bg}">${pr.em}</div>
+            <div class="pm-ppn">${pr.n}</div>
+            <div class="pm-ppp">${pr.p}</div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+    <button class="pm-alarm" id="alarmBtn" onclick="toggleAlarm(this)">🔔 라이브 시작 알림 받기</button>
+  `;
+  el.classList.add('show');
+
+  setTimeout(()=>{
+    const cv=c.querySelector('.pvm-cv');
+    if(cv){cv.width=cv.offsetWidth*2||700;cv.height=cv.offsetHeight*2||340;miniCanvas(cv,p.c1,p.c2,p.em);}
+  },50);
+}
+
+document.getElementById('pvModal').addEventListener('click',function(e){
+  if(e.target===this)this.classList.remove('show');
+});
+
+function toggleAlarm(btn){
+  if(btn.classList.contains('done')){
+    btn.classList.remove('done');
+    btn.innerHTML='🔔 라이브 시작 알림 받기';
+  } else {
+    btn.classList.add('done');
+    btn.innerHTML='✓ 알림 설정 완료';
+  }
+}
+
+// Swipe
+let tsy=0;
+const app=document.getElementById('app');
+app.addEventListener('touchstart',e=>{tsy=e.touches[0].clientY},{passive:true});
+app.addEventListener('touchend',e=>{
+  if(S.tab==='라이브예고')return;
+  const dy=tsy-e.changedTouches[0].clientY;
+  if(Math.abs(dy)>50){dy>0?next():prev();}
+},{passive:true});
+
+let md=false,msy=0;
+app.addEventListener('mousedown',e=>{md=true;msy=e.clientY;});
+app.addEventListener('mouseup',e=>{
+  if(!md||S.tab==='라이브예고')return;
+  md=false;
+  const dy=msy-e.clientY;
+  if(Math.abs(dy)>50){dy>0?next():prev();}
+});
+
+function next(){
+  const shorts=getShorts(S.tab);
+  if(!shorts)return;
+  clearLive();
+  if(S.idx<shorts.length-1){S.idx++;renderTabs();renderShort();}
+  else if(S.tab==='팔로잉'&&S.fc==='normal'){showFollowEnd();}
+}
+function prev(){
+  if(S.idx>0){
+    S.idx--;clearLive();
+    document.getElementById('followEnd').classList.remove('show');
+    renderTabs();renderShort();
+  }
+}
+
+// Login
+function showLogin(){document.getElementById('loginModal').classList.add('show');}
+function hideLogin(){document.getElementById('loginModal').classList.remove('show');}
+function doLogin(){hideLogin();S.fc='normal';document.querySelectorAll('[data-g="fc"]').forEach(c=>c.classList.remove('on'));document.querySelector('[data-g="fc"][onclick*="normal"]').classList.add('on');hideAllEmpty();renderShort();}
+
+// Settings
+function toggleSet(){document.getElementById('setPanel').classList.toggle('show');}
+function setTimer(v,el){S.timer=v;document.querySelectorAll('[data-g="tm"]').forEach(c=>c.classList.remove('on'));el.classList.add('on');}
+function setFC(v,el){S.fc=v;document.querySelectorAll('[data-g="fc"]').forEach(c=>c.classList.remove('on'));el.classList.add('on');if(S.tab==='팔로잉'){S.idx=0;hideAllEmpty();document.getElementById('followEnd').classList.remove('show');renderShort();}}
+function setAB(v,el){S.abtest=v;document.querySelectorAll('[data-g="ab"]').forEach(c=>c.classList.remove('on'));el.classList.add('on');S.idx=0;S.tab='추천';clearLive();document.getElementById('liveGrid').classList.remove('show');document.getElementById('liveGrid').style.display='none';renderTabs();renderShort();}
+
+function getShorts(tab){
+  const raw=D[tab];
+  if(!raw)return[];
+  if(S.abtest==='A')return raw.filter(s=>!s.live);
+  if(S.abtest==='C'){
+    const noLive=raw.filter(s=>!s.live);
+    const out=[];
+    let shortCount=0;
+    let gridNum=0;
+    for(let i=0;i<noLive.length;i++){
+      out.push(noLive[i]);
+      shortCount++;
+      if(shortCount%5===0){
+        out.push({_grid:true,_gn:gridNum});
+        gridNum++;
+      }
+    }
+    return out;
+  }
+  return raw; // B: as-is
+}
+
+function skipLiveGrid(){
+  document.getElementById('liveGrid').classList.remove('show');
+  document.getElementById('liveGrid').style.display='none';
+  showPlayer();
+  S.idx++;
+  renderShort();
+}
+
+function showLiveGrid(){
+  hidePlayer();
+  const el=document.getElementById('liveGrid');
+  const grid=document.getElementById('liveGridCards');
+  grid.innerHTML=LIVE_RANK.map((l,i)=>`
+    <div class="fcard" style="background:linear-gradient(135deg,${l.c1},${l.c2})">
+      <div class="flive"><span style="width:6px;height:6px;border-radius:50%;background:#fff;display:inline-block"></span> LIVE</div>
+      <div style="position:absolute;top:32px;left:10px;font-size:28px;font-weight:900;color:rgba(255,255,255,.9);text-shadow:0 2px 8px rgba(0,0,0,.4)">${i+1}</div>
+      <div class="flb"><b>${l.u}</b>${l.t}<br>👁 ${l.v}명</div>
+    </div>
+  `).join('');
+  el.classList.add('show');
+  el.style.display='flex';
+}
+
+// Init
+renderTabs();
+renderShort();
+</script>
+</body>
+</html>
